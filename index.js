@@ -2,12 +2,12 @@ import express from 'express'
 import mongoose, {model,Schema} from 'mongoose'
 import "dotenv/config";
 import dns from 'node:dns'
-
 dns.setServers(['8.8.8.8', '8.8.4.4'])
 const app = express()
 const port = 3000
 app.use(express.json())
 
+      //  mongodb connection
 mongoose.connect(process.env.MONGO_URI)
 .then(() => {
     console.log("MongoDB Connected Successfully!");
@@ -15,22 +15,28 @@ mongoose.connect(process.env.MONGO_URI)
 .catch((error) => {
     console.log("Connection Error:",error);
 });
+
+        // ProductsScheme
 const ProductsScheme = new mongoose.Schema(
 {name : String,
 price : Number,
 quantity : Number,
 category :  String,
 supplierId : Number}
-)
+) 
+       // SuppliersScheme      
 const suppliersScheme = new mongoose.Schema(
 {name : String,
 address : String,
 email :  String,
 phone : Number}
 )
+          // products model
 const Productsmodel = new mongoose.model("product",ProductsScheme)
+         // suppliers model 
 const Suppliersmodel = new mongoose.model("supplier",suppliersScheme)
 
+        //  products   route and logic 
 app.post('/newproducts', async (req, res) => {
   const data = await Productsmodel.create( req.body)
   res.json(data)
@@ -58,11 +64,7 @@ app.delete('/productdelete/:id', async (req, res) => {
 })
 
 
-
-
-
-
-
+    // Suppliers  route and logic 
 app.post('/newSupplier', async (req, res) => {
   const data = await Suppliersmodel.create( req.body)
   res.json(data)
@@ -88,22 +90,6 @@ app.delete('/Supplierdelete/:id', async (req, res) => {
   req.params.id )
   res.json(data)
 })
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
